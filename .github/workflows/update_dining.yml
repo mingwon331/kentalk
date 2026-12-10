@@ -2,6 +2,10 @@ name: Update Dining Sheet
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'update_dining_sheet.py'
   schedule:
     # Run at 00:07, 00:17 and 00:27 Korea time (UTC+9).
     - cron: "7,17,27 15 * * *"
@@ -10,9 +14,15 @@ on:
     - cron: "37 20 * * *"
     - cron: "17 22 * * *"
 
+# Serialize runs to avoid duplicate rows when delayed jobs overlap.
+concurrency:
+  group: kentalk-dining-update
+  cancel-in-progress: false
+
 jobs:
   update-dining:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
